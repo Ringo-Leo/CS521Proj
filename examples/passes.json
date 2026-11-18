@@ -1,0 +1,22 @@
+[
+  {
+    "name": "shengyi_example_tile",
+    "description": "External adapter example: real MLIR tiling of one matmul. sizes must have 3 entries. Repeatable. Replace adapter implementation with Shengyi's pass.",
+    "targets": ["linalg.matmul"],
+    "options_schema": {
+      "type": "object",
+      "properties": {
+        "sizes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "integer", "minimum": 1, "maximum": 65536}
+        }
+      },
+      "required": ["sizes"],
+      "additionalProperties": false
+    },
+    "argv": ["python", "examples/shengyi_pass.py", "{input}", "{output}", "{action}"],
+    "timeout": 60
+  }
+]

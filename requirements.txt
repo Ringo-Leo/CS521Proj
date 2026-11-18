@@ -1,0 +1,6 @@
+# Install CPU torch separately, then this file; see README.md.
+torch-mlir==20261101
+jsonschema==4.26.0
+pytest==9.2.0
+iree-base-compiler==3.14.0
+iree-base-runtime==3.14.0
