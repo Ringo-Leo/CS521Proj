@@ -1,79 +1,69 @@
-"""Run the whole-model frontend and the agent-directed MLIR pass loop."""
+"""Joint MLIR optimization of an eight-region Transformer encoder."""
+
 import argparse
-from datetime import datetime
-from importlib import import_module
+import os
+import shutil
 from pathlib import Path
 
 import torch
 
-from mlir_agent.agents import OpenAIAgent, RegionDemoAgent
+from mlir_agent.driver import save_json
 from mlir_agent.frontend import export_to_mlir
+from mlir_agent.joint import compose, refine, regional
 from mlir_agent.models import TransformerEncoder
-from mlir_agent.passes import default_registry
-from mlir_agent.stage1 import run_stage1
-
-
-def positive_int(value):
-    number = int(value)
-    if number <= 0:
-        raise argparse.ArgumentTypeError("must be a positive integer")
-    return number
+from mlir_agent.regions import partition_model
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="transformer_encoder",
-                        help="transformer_encoder or trusted Python module:factory returning (eval_model, input_tuple)")
-    parser.add_argument("--input-mlir", type=Path, help="Start from an existing module instead of exporting PyTorch")
-    parser.add_argument("--agent", choices=["demo", "llm"], default="demo")
-    parser.add_argument("--region-count", type=positive_int,
-                        help="Exact region count (default: up to 8, bounded by the number of Linalg operations)")
-    parser.add_argument("--max-region-work", type=positive_int,
-                        help="Upper bound on estimated work units per region")
-    parser.add_argument("--branches", type=positive_int, default=2)
-    parser.add_argument("--workers", type=positive_int, default=2)
-    parser.add_argument("--numerical-validation", choices=["auto", "iree", "off"], default="auto")
-    parser.add_argument("--reference", type=Path, help="Saved PyTorch reference.pt for --input-mlir")
-    parser.add_argument("--validation-samples", type=positive_int, default=3,
-                        help="PyTorch reference cases; use 1 for models requiring specially constrained inputs")
-    parser.add_argument("--assumed-lanes", type=positive_int, default=1, help="Fixed lanes for analytical cost proxy")
-    parser.add_argument("--llm-model", default="gpt-4.1-mini")
-    parser.add_argument("--base-url", help="OpenAI-compatible API base URL; defaults to OPENAI_BASE_URL")
-    parser.add_argument("--registry", type=Path, help="Trusted external pass registry JSON")
-    parser.add_argument("--max-steps", type=positive_int, default=4)
-    parser.add_argument("--output-dir", type=Path,
-                        default=Path("outputs") / datetime.now().strftime("run_%Y%m%d_%H%M%S_%f"))
-    parser.add_argument("--seed", type=int, default=0)
-    args = parser.parse_args()
-    if args.output_dir.exists() and any(args.output_dir.iterdir()):
-        parser.error("--output-dir must be empty or new to preserve previous artifacts")
-    torch.manual_seed(args.seed)
-    torch.set_num_threads(1)
-    registry = default_registry()
-    if args.registry:
-        registry.load_external(args.registry)
-    if args.input_mlir:
-        baseline = args.input_mlir.resolve()
-    else:
-        if args.model == "transformer_encoder":
-            model, inputs = TransformerEncoder().eval(), (torch.randn(1, 32, 128),)
-        else:
-            module_name, factory_name = args.model.rsplit(":", 1)
-            model, inputs = getattr(import_module(module_name), factory_name)()
-        baseline = export_to_mlir(model, inputs, args.output_dir, args.validation_samples)
-    def factory(region_id, branch):
-        return RegionDemoAgent() if args.agent == "demo" else OpenAIAgent(args.llm_model, args.base_url)
-
-    reference = args.reference if args.input_mlir else args.output_dir / "reference.pt"
-    result = run_stage1(
-        baseline, factory, registry, args.output_dir, region_count=args.region_count,
-        max_region_work=args.max_region_work, branches=args.branches,
-        max_steps=args.max_steps, workers=args.workers, reference=reference,
-        numerical_validation=args.numerical_validation, assumed_lanes=args.assumed_lanes,
+    parser.add_argument("--output-dir", type=Path, default=Path("outputs/run"))
+    parser.add_argument("--workers", type=int, default=4)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--synthesize", action="store_true", help="Synthesize recorded agent decisions"
     )
-    print(f"Stage 1: regions={result['regions']}; transformed candidates={result['transformed_candidates']}")
-    print(f"Numerically checked candidates={result['numerically_checked_candidates']}; failures={result['failed_attempts']}")
-    print(f"Candidates: {result['candidate_database']}")
+    modes.add_argument(
+        "--live", action="store_true", help="Run a new paid Astra search and synthesis"
+    )
+    args = parser.parse_args()
+    key = os.environ.pop("OPENAI_API_KEY", None)
+    root = args.output_dir
+    if args.workers < 1 or root.exists():
+        parser.error("Choose a new output directory and a positive worker count")
+    if (args.synthesize or args.live) and not shutil.which("vitis-run"):
+        parser.error("Source Vitis settings64.sh first")
+    if args.live and (not key or not Path("outputs/vitis-translate").is_file()):
+        parser.error("Live search needs OPENAI_API_KEY and the CIRCT emitter")
+    archive = Path("results/joint")
+    if not args.live and not (archive / "report.json").is_file():
+        parser.error("Replay requires results/joint from the course submission. "
+                     "Use --live for a new search.")
+    agent = dict(key=key if args.live else None, replay=None if args.live else archive)
+    emitter = "outputs/vitis-translate" if args.live else archive
+    reuse = [] if args.live or args.synthesize else None
+    if reuse is None:
+        print(
+            "CPU replay. Timing and area use archived Vitis reports with matching C++ hashes.",
+            flush=True,
+        )
+    source = root / "frontend"
+    (source / "stage1").mkdir(parents=True)
+    torch.manual_seed(0)
+    torch.set_num_threads(1)
+    model = TransformerEncoder().eval()
+    path = export_to_mlir(model, (torch.randn(1, 32, 128),), source)
+    regions = partition_model(
+        path, source / "stage1/baseline.mlir", 8, max_region_work=2500000
+    )
+    save_json(source / "stage1/regions.json", regions)
+    records = regional(source, root, args.workers, emitter, reuse, **agent)
+    report = compose(source, root, records, emitter, reuse, args.workers, **agent)
+    report = refine(source, root, report, emitter, reuse, args.workers, **agent)
+    designs = report["designs"]
+    cycles = designs[report["best"]]["cycles"]
+    print(
+        f"{cycles:,} cycles, {cycles * 5e-6:.2f} ms, {designs['baseline']['cycles'] / cycles:.2f}x"
+    )
 
 
 if __name__ == "__main__":

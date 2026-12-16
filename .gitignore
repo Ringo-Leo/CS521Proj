@@ -4,3 +4,12 @@ __pycache__/
 outputs/
 *.pyc
 key.txt
+
+# Local paper, course materials and experiment archives
+*.pdf
+*.zip
+*.patch
+/CS521-Figure1.png
+/PROGRESS_REPORT.md
+/overleaf/
+/results/

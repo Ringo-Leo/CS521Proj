@@ -1,0 +1,8 @@
+https://github.com/Ringo-Leo/circt/commit/43a6e66ad08ec74c2276d223cb188d3aff86ae7f
+Author: ShengYi Hung <aokblast@FreeBSD.org>
+Date: 2026-11-20T21:20:14-06:00
+Subject: [VitisHLS] Init draft
+
+ExportVitisHLS.cpp, ExportVitisHLS.h and the nine MLIR tests are unchanged.
+The support headers and LICENSE come from the same CIRCT revision.
+The standalone build uses tools/vitis_translate.cpp instead of CIRCT's CMake registration.

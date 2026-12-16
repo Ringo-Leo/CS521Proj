@@ -28,7 +28,9 @@ class OpenAIAgent:
     """OpenAI-compatible Chat Completions endpoint; no hidden offline fallback."""
     kind = "llm"
 
-    def __init__(self, model, base_url=None, api_key=None, timeout=60):
+    def __init__(self, model, base_url=None, api_key=None, timeout=60, reasoning_effort=None):
+        self.reasoning_effort = reasoning_effort
+        self.last_metadata = None
         self.model = model
         self.base_url = (base_url or os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
@@ -36,12 +38,18 @@ class OpenAIAgent:
         if not self.api_key:
             raise ValueError("Live agent requires OPENAI_API_KEY; use --agent demo for an explicitly offline demonstration")
 
-    def decide(self, state):
+    def decide(self, state, prompt=SYSTEM_PROMPT):
         body = {"model": self.model, "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": json.dumps(state)},
         ], "response_format": {"type": "json_object"}}
-        req = request.Request(self.base_url + "/chat/completions",
+        endpoint = "/chat/completions"
+        if self.reasoning_effort:
+            endpoint = "/responses"
+            body = {"model": self.model, "input": body["messages"],
+                    "text": {"format": body["response_format"]}, "store": False,
+                    "reasoning": {"effort": self.reasoning_effort}, "max_output_tokens": 4096}
+        req = request.Request(self.base_url + endpoint,
             data=json.dumps(body).encode(),
             headers={"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json"})
         try:
@@ -49,7 +57,15 @@ class OpenAIAgent:
                 payload = json.load(response)
         except error.HTTPError as exc:
             # Do not log request headers / credentials.
-            raise RuntimeError(f"LLM endpoint HTTP {exc.code}: {exc.read(4096).decode(errors='replace')}") from None
+            self.last_metadata = {"http_status": exc.code}
+            raise RuntimeError(f"LLM endpoint HTTP {exc.code}") from None
+        self.last_metadata = {k: payload.get(k) for k in ("model", "usage", "status")}
+        if self.reasoning_effort:
+            if payload.get("status") != "completed":
+                raise RuntimeError("Incomplete model response")
+            parts = [c["text"] for item in payload["output"] if item["type"] == "message"
+                     for c in item["content"] if c["type"] == "output_text"]
+            return json.loads("".join(parts))
         return json.loads(payload["choices"][0]["message"]["content"])
 
 

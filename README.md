@@ -1,46 +1,54 @@
-# Agent-Guided MLIR Optimization for HLS Accelerators
+# CS 521 — Agent-guided MLIR optimization for HLS
+ShengYi Hung and Weihang Long
 
-This CS 521 prototype exports a statically shaped PyTorch model to MLIR, partitions the entry function, and uses regional agents to explore compiler transformations. The hardware design target is spatial mapping with dedicated region hardware and HBM-backed inter-region buffers. The implemented pipeline produces partitioned MLIR, regional candidates, and CPU numerical validation results. HLS code generation, FPGA synthesis, and global candidate selection remain future work.
+We optimize a Transformer encoder for the U55C. The agent proposes complete MLIR strategies per region. An ILP selects one strategy per region, then the agent picks function pairs to fuse. It chooses which shared buffers to keep on chip, can request BRAM or URAM, and selects a final design using Vitis results.
 
-## Setup
+This repository contains source and tests only. For CPU replay, report checks or `--synthesize`, copy `results/joint/` from the course submission into the project root under `results/`. A fresh `--live` run needs no archive.
 
-The environment uses Python 3.12. From this project directory:
+## Check the report
+
+Run `python3 tools/check_results.py` from the project root. Only Python 3.12 is needed. It checks the Vitis XML, enumerates the regional combinations and verifies the whole-encoder results. The fastest design takes 5,800,124 cycles at a 5 ns target (29.00 ms, 13.70×). These are synthesis estimates.
+
+## Install and run
+
+We used Linux x86-64, g++ and Python 3.12 with venv. No API key or Vitis is needed.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.lock.txt
-python -m pytest -q tests
+python -m pytest -q
+python main.py  # CPU replay with results/joint/
 ```
 
-An existing `.venv` can be activated directly. See `CS521_Proposal.pdf` for the original proposal.
+Tests that need the archive or the compiled emitter skip when unavailable.
 
-## Run Stage 1
+CPU replay exports PyTorch, replays the saved agent decisions, checks IREE and host C++ outputs and uses archived Vitis measurements after checking source hashes. The first proposal for region 002 is expected to fail IREE compilation. The search continues with the next proposal.
 
-The default model is a Transformer Encoder with batch size 1, sequence length 32, and hidden width 128. This command runs one offline exploration step per region:
+See `outputs/run/candidates.json` for the strategies, `report.json` in the same directory for the final selection, and `storage_2/loops.mlir` for the final buffer placement. The recorded agent decisions are in `results/joint/fusion_agent_*/`, `storage_agent_*/` and `final_agent/`. Use a new output directory for each run.
+
+## Rerun synthesis
+
+Install Vitis 2025.2 with U55C support. The recorded plans use cached CIRCT helpers and need no key.
 
 ```bash
-python main.py --agent demo --region-count 8 --max-region-work 2500000 \
-  --branches 1 --max-steps 1 --workers 2 --output-dir outputs/hbm_demo
+source /tools/Xilinx/2025.2/Vitis/settings64.sh
+source .venv/bin/activate
+python main.py --synthesize --output-dir outputs/hls
 ```
 
-Use a fresh output directory for each run. `--region-count` specifies an exact region count. If omitted, the count is capped at eight and at the number of top-level Linalg operations. `--max-region-work` sets an optional bound on estimated work per region. `--workers` controls concurrent exploration independently of partition size.
+## Live search
 
-Use `--agent llm --llm-model MODEL` with `OPENAI_API_KEY` for a live OpenAI-compatible endpoint. Set `OPENAI_BASE_URL` or pass `--base-url` to use another endpoint. The agent receives the operation graph, available passes, and validation feedback. It selects a registered pass, an operation in its region, and parameters. The offline agent makes scripted decisions for local testing.
+The build uses [ShengYi Hung’s CIRCT emitter](https://github.com/Ringo-Leo/circt/commit/43a6e66ad08ec74c2276d223cb188d3aff86ae7f) from `third_party/circt/`.
 
-Use `--model module:factory` to export another model. The factory returns an evaluation-mode model and a tuple of example inputs. To start from existing MLIR, use `--input-mlir PATH --reference PATH`. The partitioner expects a single-block entry function and statically sized values for cross-region traffic estimates. Custom passes can be registered with `--registry examples/passes.json`.
+For a new paid Astra search, set `OPENAI_API_KEY` and install LLD and [LLVM/MLIR](https://github.com/llvm/llvm-project/commit/a22291abb68744cb0b70978eb506a7c5592a3309) with Clang and static MLIR libraries. Adjust paths as needed. New decisions can vary.
 
-## Partitioning and validation
+```bash
+export LLVM_BUILD="$HOME/llvm-project/build"
+bash tools/build_emitter.sh
+bash tools/test_emitter.sh
+python main.py --live --output-dir outputs/live
+```
 
-The partitioner groups consecutive operations by dynamic programming. Its primary objective is to minimize estimated HBM reads and writes for intermediate SSA values. A producer writes each crossing value once, and each consuming region reads it once. A lower sum of squared region work breaks traffic ties. Work is estimated from Linalg loop extents or static result sizes. Each region becomes a function with explicit inputs and outputs.
-
-Each agent branch starts from the partitioned baseline and can change only its assigned region body. The compiler verifies every candidate and checks that the region signature and surrounding code are preserved. When a PyTorch reference is available, IREE compiles and runs the full model on the CPU and checks its outputs against the reference. HBM traffic and per-candidate hardware costs are analytical estimates.
-
-| Output | Contents |
-| --- | --- |
-| `stage1/regions.json` | Region membership, interfaces, estimated work, and cross-region HBM traffic |
-| `stage1/baseline.mlir` | Partitioned model |
-| `stage1/candidates.json` | Candidate implementations and validation results |
-| `stage1/report.json` | Run summary |
-| `stage1/agents/` | Per-region decisions and compiler logs |
+We used Codex to help implement and debug the code, and draft documentation.
