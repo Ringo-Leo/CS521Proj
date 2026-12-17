@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 from torch_mlir import ir
 
-from .agents import OpenAIAgent
+from .agents import make_agent
 from .assembly import assemble, fuse, proposals
 from .directives import validate
 from .driver import save_json
@@ -63,7 +63,7 @@ def operations(text):
     return groups
 
 
-def decide(folder, prompt, state, model="gpt-6.3-astra", key=None, replay=None):
+def decide(folder, prompt, state, model=None, key=None, replay=None, provider=None):
     folder.mkdir(parents=True, exist_ok=True)
     save_json(folder / "request.json", dict(prompt=prompt, state=state))
     if replay:
@@ -71,7 +71,7 @@ def decide(folder, prompt, state, model="gpt-6.3-astra", key=None, replay=None):
     elif (folder / "response.json").exists():
         return load(folder / "response.json")
     else:
-        agent = OpenAIAgent(model, api_key=key, timeout=180, reasoning_effort="high")
+        agent = make_agent(provider, model, api_key=key, timeout=180, effort="high")
         result = agent.decide(state, prompt)
         save_json(folder / "metadata.json", agent.last_metadata)
     save_json(folder / "response.json", result)

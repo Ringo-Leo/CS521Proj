@@ -7,6 +7,7 @@ from pathlib import Path
 
 import torch
 
+from mlir_agent.agents import resolve_provider
 from mlir_agent.driver import save_json
 from mlir_agent.frontend import export_to_mlir
 from mlir_agent.joint import compose, refine, regional
@@ -23,22 +24,36 @@ def main():
         "--synthesize", action="store_true", help="Synthesize recorded agent decisions"
     )
     modes.add_argument(
-        "--live", action="store_true", help="Run a new paid Astra search and synthesis"
+        "--live", action="store_true", help="Run a new paid LLM search and synthesis"
+    )
+    parser.add_argument(
+        "--provider", choices=["openai", "anthropic"],
+        help="LLM for --live (default: inferred from --model or the API key that is set)",
+    )
+    parser.add_argument(
+        "--model", help="Model id for --live (default: gpt-6.3-astra or claude-opus-5-5)"
     )
     args = parser.parse_args()
-    key = os.environ.pop("OPENAI_API_KEY", None)
+    provider = resolve_provider(args.provider, args.model)
+    # Keep both keys out of the environment inherited by worker subprocesses.
+    keys = {p: os.environ.pop(v, None)
+            for p, v in (("openai", "OPENAI_API_KEY"), ("anthropic", "ANTHROPIC_API_KEY"))}
+    key = keys[provider]
     root = args.output_dir
     if args.workers < 1 or root.exists():
         parser.error("Choose a new output directory and a positive worker count")
     if (args.synthesize or args.live) and not shutil.which("vitis-run"):
         parser.error("Source Vitis settings64.sh first")
     if args.live and (not key or not Path("outputs/vitis-translate").is_file()):
-        parser.error("Live search needs OPENAI_API_KEY and the CIRCT emitter")
+        parser.error("Live search needs OPENAI_API_KEY or ANTHROPIC_API_KEY "
+                     "(matching --provider) and the CIRCT emitter")
     archive = Path("results/joint")
     if not args.live and not (archive / "report.json").is_file():
         parser.error("Replay requires results/joint from the course submission. "
                      "Use --live for a new search.")
     agent = dict(key=key if args.live else None, replay=None if args.live else archive)
+    if args.live:
+        agent.update(provider=provider, model=args.model)
     emitter = "outputs/vitis-translate" if args.live else archive
     reuse = [] if args.live or args.synthesize else None
     if reuse is None:

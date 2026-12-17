@@ -69,6 +69,90 @@ class OpenAIAgent:
         return json.loads(payload["choices"][0]["message"]["content"])
 
 
+DEFAULT_MODELS = {"openai": "gpt-6.3-astra", "anthropic": "claude-opus-5-5"}
+# Models that accept the server-side refusal fallback (`fallbacks: "default"`).
+_FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5",
+                    "claude-opus-5", "claude-sonnet-5-5"}
+
+
+def _parse_json(text):
+    """Parse a JSON object from model text, tolerating a ```json fence."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else ""
+        text = text.rsplit("```", 1)[0]
+    return json.loads(text)
+
+
+class ClaudeAgent:
+    """Anthropic Messages API (Claude) via the official SDK; no hidden offline fallback."""
+    kind = "llm"
+
+    def __init__(self, model=DEFAULT_MODELS["anthropic"], base_url=None, api_key=None,
+                 timeout=60, effort=None, max_tokens=16000):
+        self.model = model
+        self.effort = effort
+        self.max_tokens = max_tokens
+        self.last_metadata = None
+        self.api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
+        if not self.api_key:
+            raise ValueError("Live Claude agent requires ANTHROPIC_API_KEY; use --agent demo for an explicitly offline demonstration")
+        try:
+            import anthropic
+        except ImportError:
+            raise ImportError("Claude agent needs the SDK: pip install anthropic") from None
+        self._anthropic = anthropic
+        self.client = anthropic.Anthropic(api_key=self.api_key, timeout=timeout,
+                                          base_url=base_url or os.getenv("ANTHROPIC_BASE_URL") or None)
+
+    def decide(self, state, prompt=SYSTEM_PROMPT):
+        params = dict(model=self.model, max_tokens=self.max_tokens,
+                      system=prompt + "\nRespond with exactly one JSON object and no other text.",
+                      messages=[{"role": "user", "content": json.dumps(state)}])
+        if self.effort:
+            params["output_config"] = {"effort": self.effort}
+        if self.model in _FALLBACK_MODELS:
+            # On a safety refusal, the API re-runs the request on a fallback model.
+            params.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        try:
+            message = self.client.beta.messages.create(**params)
+        except self._anthropic.APIStatusError as exc:
+            # Do not log request headers / credentials.
+            self.last_metadata = {"http_status": exc.status_code}
+            raise RuntimeError(f"LLM endpoint HTTP {exc.status_code}") from None
+        except self._anthropic.APIConnectionError:
+            raise RuntimeError("LLM endpoint unreachable") from None
+        usage = message.usage.to_dict() if message.usage is not None else None
+        self.last_metadata = {"model": message.model, "usage": usage, "status": message.stop_reason}
+        if message.stop_reason == "refusal":
+            raise RuntimeError("Model declined the request")
+        if message.stop_reason == "max_tokens":
+            raise RuntimeError("Incomplete model response")
+        return _parse_json("".join(b.text for b in message.content if b.type == "text"))
+
+
+def resolve_provider(provider=None, model=None):
+    """Pick 'openai' or 'anthropic': explicit choice, then model name, then which key is set."""
+    if provider:
+        if provider not in DEFAULT_MODELS:
+            raise ValueError(f"Unknown provider {provider!r}")
+        return provider
+    if model:
+        return "anthropic" if model.startswith("claude") else "openai"
+    if os.getenv("ANTHROPIC_API_KEY") and not os.getenv("OPENAI_API_KEY"):
+        return "anthropic"
+    return "openai"
+
+
+def make_agent(provider=None, model=None, api_key=None, timeout=60, effort=None, base_url=None):
+    """Build a live agent for either provider with a shared effort knob."""
+    provider = resolve_provider(provider, model)
+    model = model or DEFAULT_MODELS[provider]
+    if provider == "anthropic":
+        return ClaudeAgent(model, base_url, api_key, timeout, effort=effort)
+    return OpenAIAgent(model, base_url, api_key, timeout, reasoning_effort=effort)
+
+
 class RegionDemoAgent:
     """Offline per-region fixture, not autonomous LLM optimization."""
     kind = "offline_region_demo"

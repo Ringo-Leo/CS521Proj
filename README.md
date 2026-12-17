@@ -42,7 +42,7 @@ python main.py --synthesize --output-dir outputs/hls
 
 The build uses [ShengYi Hung’s CIRCT emitter](https://github.com/Ringo-Leo/circt/commit/43a6e66ad08ec74c2276d223cb188d3aff86ae7f) from `third_party/circt/`.
 
-For a new paid Astra search, set `OPENAI_API_KEY` and install LLD and [LLVM/MLIR](https://github.com/llvm/llvm-project/commit/a22291abb68744cb0b70978eb506a7c5592a3309) with Clang and static MLIR libraries. Adjust paths as needed. New decisions can vary.
+For a new paid search, set `OPENAI_API_KEY` (Astra, the default) or `ANTHROPIC_API_KEY` (Claude, `claude-opus-5-5` by default), and install LLD and [LLVM/MLIR](https://github.com/llvm/llvm-project/commit/a22291abb68744cb0b70978eb506a7c5592a3309) with Clang and static MLIR libraries. Adjust paths as needed. New decisions can vary.
 
 ```bash
 export LLVM_BUILD="$HOME/llvm-project/build"
@@ -50,5 +50,13 @@ bash tools/build_emitter.sh
 bash tools/test_emitter.sh
 python main.py --live --output-dir outputs/live
 ```
+
+With only `ANTHROPIC_API_KEY` set, `--live` uses Claude. To pick explicitly, pass `--provider openai|anthropic`, and `--model` to override the model, e.g.:
+
+```bash
+python main.py --live --provider anthropic --model claude-sonnet-5-5 --output-dir outputs/live-claude
+```
+
+Claude requests use effort `high` and turn on Anthropic's server-side refusal fallback for models that support it.
 
 We used Codex to help implement and debug the code, and draft documentation.

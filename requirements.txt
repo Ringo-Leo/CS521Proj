@@ -5,3 +5,4 @@ pytest==9.2.0
 iree-base-compiler==3.14.0
 iree-base-runtime==3.14.0
 PuLP==3.3.0
+anthropic==2.22.0
