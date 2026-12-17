@@ -3,7 +3,7 @@ ShengYi Hung and Weihang Long
 
 We optimize a Transformer encoder for the U55C. The agent proposes complete MLIR strategies per region. An ILP selects one strategy per region, then the agent picks function pairs to fuse. It chooses which shared buffers to keep on chip, can request BRAM or URAM, and selects a final design using Vitis results.
 
-This repository contains source and tests only. For CPU replay, report checks or `--synthesize`, copy `results/joint/` from the course submission into the project root under `results/`. A fresh `--live` run needs no archive.
+The repository includes the replay archive in `results/joint/`: the recorded Astra (`gpt-6.3-astra`) decisions, their requests and responses, and the Vitis reports they produced. CPU replay, report checks and `--synthesize` use it directly. A fresh `--live` run does not need it.
 
 ## Check the report
 
@@ -19,10 +19,10 @@ source .venv/bin/activate
 python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.lock.txt
 python -m pytest -q
-python main.py  # CPU replay with results/joint/
+python main.py  # CPU replay of results/joint/
 ```
 
-Tests that need the archive or the compiled emitter skip when unavailable.
+Tests that need the compiled emitter skip when it is unavailable.
 
 CPU replay exports PyTorch, replays the saved agent decisions, checks IREE and host C++ outputs and uses archived Vitis measurements after checking source hashes. The first proposal for region 002 is expected to fail IREE compilation. The search continues with the next proposal.
 
@@ -42,7 +42,7 @@ python main.py --synthesize --output-dir outputs/hls
 
 The build uses [ShengYi Hung’s CIRCT emitter](https://github.com/Ringo-Leo/circt/commit/43a6e66ad08ec74c2276d223cb188d3aff86ae7f) from `third_party/circt/`.
 
-For a new paid search, set `OPENAI_API_KEY` (Astra, the default) or `ANTHROPIC_API_KEY` (Claude, `claude-opus-5-5` by default), and install LLD and [LLVM/MLIR](https://github.com/llvm/llvm-project/commit/a22291abb68744cb0b70978eb506a7c5592a3309) with Clang and static MLIR libraries. Adjust paths as needed. New decisions can vary.
+For a new paid search, set `OPENAI_API_KEY` (Astra, the default) or `ANTHROPIC_API_KEY` (Claude, `claude-opus-5-5` by default), and install LLD and [LLVM/MLIR](https://github.com/llvm/llvm-project/commit/a22291abb68744cb0b70978eb506a7c5592a3309) with Clang and static MLIR libraries. Adjust paths as needed. New decisions can vary. A live run writes its own requests, responses and Vitis reports to its output directory; `results/joint/` is never modified.
 
 ```bash
 export LLVM_BUILD="$HOME/llvm-project/build"

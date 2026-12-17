@@ -49,7 +49,7 @@ def main():
                      "(matching --provider) and the CIRCT emitter")
     archive = Path("results/joint")
     if not args.live and not (archive / "report.json").is_file():
-        parser.error("Replay requires results/joint from the course submission. "
+        parser.error("Replay requires results/joint/report.json from this repository. "
                      "Use --live for a new search.")
     agent = dict(key=key if args.live else None, replay=None if args.live else archive)
     if args.live:

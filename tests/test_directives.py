@@ -13,7 +13,7 @@ from mlir_agent.ir_utils import context
 DATA = Path(__file__).resolve().parents[1] / "results/joint"
 SOURCE = DATA / "fusion_2/design.mlir"
 needs_archive = pytest.mark.skipif(
-    not SOURCE.exists(), reason="requires results/joint from the course submission"
+    not SOURCE.exists(), reason="requires results/joint/ (committed in this repository)"
 )
 
 

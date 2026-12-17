@@ -47,7 +47,7 @@ def check(name, record, top="encoder"):
 
 def main():
     if not (ROOT / "report.json").is_file():
-        raise SystemExit("Copy results/joint from the course submission before checking results.")
+        raise SystemExit("results/joint/report.json is missing; restore it with git checkout results/joint.")
     report = load("report.json")
     candidates = load("candidates.json")
     groups = {f"region_{i:03d}": [] for i in range(8)}
