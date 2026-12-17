@@ -1,0 +1,297 @@
+{
+  "prompt": "You control how the remaining MLIR functions exchange data on U55C.\nMinimize whole-design cycles at 5 ns within capacities, with LUT as a tie breaker.\nEach buffer is shared between the listed function calls. Choose the IDs to put on\nchip and choose their implementations. Omit IDs to keep them on external AXI scratch.\nauto means a local array inferred by Vitis, bram and uram request explicit dual-port\nmemories. Choose one or two new alternatives per round. JSON only:\n{\"plans\":[{\"auto\":[1],\"bram\":[2],\"uram\":[]}]}. Include all three fields. Use only\nvalid buffer IDs; placements within each plan must be disjoint. Each proposal starts\nfrom the same post-fusion program. Consider prior results and do not repeat plans.\nYou may instead output {\"stop\":true} when further exploration isn't useful.",
+  "state": {
+    "buffers": [
+      {
+        "id": 0,
+        "calls": [
+          "agent_region_000",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 32768
+      },
+      {
+        "id": 1,
+        "calls": [
+          "agent_region_000",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 256
+      },
+      {
+        "id": 2,
+        "calls": [
+          "agent_region_000",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 256
+      },
+      {
+        "id": 3,
+        "calls": [
+          "agent_region_000",
+          "agent_region_003",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 128
+      },
+      {
+        "id": 4,
+        "calls": [
+          "agent_region_000",
+          "agent_region_003"
+        ],
+        "bytes": 128
+      },
+      {
+        "id": 6,
+        "calls": [
+          "agent_region_001",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 128
+      },
+      {
+        "id": 9,
+        "calls": [
+          "agent_region_002",
+          "agent_region_004"
+        ],
+        "bytes": 128
+      },
+      {
+        "id": 10,
+        "calls": [
+          "agent_region_003",
+          "agent_region_004"
+        ],
+        "bytes": 128
+      },
+      {
+        "id": 11,
+        "calls": [
+          "agent_region_004",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 16384
+      },
+      {
+        "id": 12,
+        "calls": [
+          "agent_region_004",
+          "agent_region_005_region_006_region_007"
+        ],
+        "bytes": 16384
+      }
+    ],
+    "current": "fusion_2",
+    "designs": {
+      "baseline": {
+        "cycles": 79455171,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 258,
+          "BRAM_18K": 232,
+          "LUT": 72729,
+          "FF": 55768,
+          "URAM": 35
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "selected": {
+        "cycles": 5998341,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 528,
+          "LUT": 83471,
+          "FF": 64215,
+          "URAM": 30
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "fusion_1": {
+        "cycles": 5953326,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 496,
+          "LUT": 80835,
+          "FF": 62933,
+          "URAM": 26
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "fusion_2": {
+        "cycles": 5800693,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 496,
+          "LUT": 77630,
+          "FF": 61745,
+          "URAM": 22
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "fusion_3": {
+        "cycles": 5923384,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 496,
+          "LUT": 75433,
+          "FF": 60821,
+          "URAM": 17
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "storage_0": {
+        "cycles": 5812385,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 494,
+          "LUT": 72296,
+          "FF": 57594,
+          "URAM": 25
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "storage_1": {
+        "cycles": 5812385,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 534,
+          "LUT": 71971,
+          "FF": 57306,
+          "URAM": 22
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      }
+    },
+    "fusion_history": [
+      {
+        "pair": [
+          "agent_region_006",
+          "agent_region_007"
+        ],
+        "saved_bytes": 163840,
+        "parent": "selected",
+        "name": "fusion_1",
+        "accepted": true
+      },
+      {
+        "pair": [
+          "agent_region_005",
+          "agent_region_006_region_007"
+        ],
+        "saved_bytes": 98304,
+        "parent": "fusion_1",
+        "name": "fusion_2",
+        "accepted": true
+      },
+      {
+        "pair": [
+          "agent_region_004",
+          "agent_region_005_region_006_region_007"
+        ],
+        "saved_bytes": 65536,
+        "parent": "fusion_2",
+        "name": "fusion_3",
+        "accepted": false
+      }
+    ],
+    "capacity": {
+      "DSP": 9024,
+      "BRAM_18K": 4032,
+      "LUT": 1303680,
+      "FF": 2607360,
+      "URAM": 960
+    },
+    "previous": {
+      "storage_0": {
+        "auto": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          9,
+          10,
+          11,
+          12
+        ],
+        "bram": [],
+        "uram": []
+      },
+      "storage_1": {
+        "auto": [],
+        "bram": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          9,
+          10,
+          11,
+          12
+        ],
+        "uram": []
+      }
+    }
+  }
+}

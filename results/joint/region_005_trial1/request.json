@@ -1,0 +1,262 @@
+{
+  "prompt": "Choose a JOINT MLIR strategy for this region on U55C, 5 ns. Minimize\nworst case cycles. You may optimize MANY operations in a single region. Each\nproposal starts from original MLIR. Return only JSON {\"ops\":[...]} or {\"ops\":[]}\nif no useful target. Use unique numeric IDs from the input. For a matmul use\n{\"id\":N,\"tile\":[m,n,0],\"interchange\":true,\"unroll\":8,\"ii\":1,\"partition\":8}.\nm,n positive divisors of M,N, m<M and n<N. Interchange=true schedules independent\ncolumns inside K (strongly preferred for pipelining), false keeps the reduction\ninside, requiring unroll=1. Unroll and cyclic partition are in [1,2,4,8], 1 bank\nmeans automatic. Unroll must divide n. II in [1,2,4]. Optimize ALL eligible dense\nmatmuls when present, not just the first. Wide column tiles amortize pipeline\ndrain. Try a distinct strategy in the second trial using the first HLS result.\nFor generic ops use {\"id\":N,\"order\":[...],\"tile\":[...]}: optional permutation\nof parallel axes only, then optional tile sizes in permuted order. Use 0 for\nuntiled axes and reductions, positive divisors smaller than extents otherwise.\nGeneric rewrites may combine interchange and tiling. Prefer parallel elementwise\nops over reductions. No raw code, no other fields.",
+  "state": {
+    "region": "region_005",
+    "operations": [
+      {
+        "id": 113,
+        "kind": "matmul",
+        "shape": [
+          32,
+          128,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 117,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 119,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 128,
+        "kind": "matmul",
+        "shape": [
+          32,
+          128,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 132,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 134,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 140,
+        "kind": "matmul",
+        "shape": [
+          32,
+          128,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 144,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 146,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 164,
+        "kind": "generic",
+        "shape": [
+          1,
+          4,
+          32,
+          32
+        ],
+        "iterators": "pppp"
+      },
+      {
+        "id": 174,
+        "kind": "generic",
+        "shape": [
+          1,
+          4,
+          32,
+          32
+        ],
+        "iterators": "pppr"
+      },
+      {
+        "id": 182,
+        "kind": "generic",
+        "shape": [
+          1,
+          4,
+          32,
+          32
+        ],
+        "iterators": "pppp"
+      },
+      {
+        "id": 185,
+        "kind": "generic",
+        "shape": [
+          1,
+          4,
+          32,
+          32
+        ],
+        "iterators": "pppp"
+      },
+      {
+        "id": 191,
+        "kind": "generic",
+        "shape": [
+          1,
+          4,
+          32,
+          32
+        ],
+        "iterators": "pppr"
+      },
+      {
+        "id": 194,
+        "kind": "generic",
+        "shape": [
+          1,
+          4,
+          32,
+          32
+        ],
+        "iterators": "pppp"
+      },
+      {
+        "id": 210,
+        "kind": "matmul",
+        "shape": [
+          32,
+          128,
+          128
+        ],
+        "iterators": "ppr"
+      }
+    ],
+    "baseline": {
+      "cycles": 28477567,
+      "period_ns": 3.576,
+      "resources": {
+        "DSP": 14,
+        "BRAM_18K": 82,
+        "LUT": 14578,
+        "FF": 6128,
+        "URAM": 17
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "previous": [
+      {
+        "plan": {
+          "ops": [
+            {
+              "id": 113,
+              "tile": [
+                16,
+                64,
+                0
+              ],
+              "interchange": true,
+              "unroll": 8,
+              "ii": 1,
+              "partition": 8
+            },
+            {
+              "id": 128,
+              "tile": [
+                16,
+                64,
+                0
+              ],
+              "interchange": true,
+              "unroll": 8,
+              "ii": 1,
+              "partition": 8
+            },
+            {
+              "id": 140,
+              "tile": [
+                16,
+                64,
+                0
+              ],
+              "interchange": true,
+              "unroll": 8,
+              "ii": 1,
+              "partition": 8
+            },
+            {
+              "id": 210,
+              "tile": [
+                16,
+                64,
+                0
+              ],
+              "interchange": true,
+              "unroll": 8,
+              "ii": 1,
+              "partition": 8
+            }
+          ]
+        },
+        "metrics": {
+          "cycles": 4131499,
+          "period_ns": 3.576,
+          "resources": {
+            "DSP": 51,
+            "BRAM_18K": 130,
+            "LUT": 22185,
+            "FF": 13206,
+            "URAM": 13
+          },
+          "capacity": {
+            "DSP": 9024,
+            "BRAM_18K": 4032,
+            "LUT": 1303680,
+            "FF": 2607360,
+            "URAM": 960
+          },
+          "cpp_max_abs": 7.152557373046875e-07
+        }
+      }
+    ]
+  }
+}

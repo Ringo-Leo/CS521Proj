@@ -1,0 +1,384 @@
+{
+  "selection": [
+    "region_000_baseline",
+    "region_001_baseline",
+    "region_002_baseline",
+    "region_003_baseline",
+    "region_004_baseline",
+    "region_005_trial0",
+    "region_006_trial0",
+    "region_007_trial0"
+  ],
+  "budget": {
+    "DSP": 9024,
+    "BRAM_18K": 4032,
+    "LUT": 1303680,
+    "FF": 2607360,
+    "URAM": 960
+  },
+  "predicted": 5951503,
+  "pairs": [
+    {
+      "pair": [
+        "agent_region_006",
+        "agent_region_007"
+      ],
+      "saved_bytes": 163840
+    },
+    {
+      "pair": [
+        "agent_region_005",
+        "agent_region_006_region_007"
+      ],
+      "saved_bytes": 98304
+    }
+  ],
+  "designs": {
+    "baseline": {
+      "cycles": 79455171,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 258,
+        "BRAM_18K": 232,
+        "LUT": 72729,
+        "FF": 55768,
+        "URAM": 35
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "selected": {
+      "cycles": 5998341,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 528,
+        "LUT": 83471,
+        "FF": 64215,
+        "URAM": 30
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "fusion_1": {
+      "cycles": 5953326,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 496,
+        "LUT": 80835,
+        "FF": 62933,
+        "URAM": 26
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "fusion_2": {
+      "cycles": 5800693,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 496,
+        "LUT": 77630,
+        "FF": 61745,
+        "URAM": 22
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "fusion_3": {
+      "cycles": 5923384,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 496,
+        "LUT": 75433,
+        "FF": 60821,
+        "URAM": 17
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "storage_0": {
+      "cycles": 5812385,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 494,
+        "LUT": 72296,
+        "FF": 57594,
+        "URAM": 25
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "storage_1": {
+      "cycles": 5812385,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 534,
+        "LUT": 71971,
+        "FF": 57306,
+        "URAM": 22
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "storage_2": {
+      "cycles": 5800124,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 505,
+        "LUT": 74354,
+        "FF": 59093,
+        "URAM": 22
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "storage_3": {
+      "cycles": 5812882,
+      "period_ns": 3.65,
+      "resources": {
+        "DSP": 290,
+        "BRAM_18K": 527,
+        "LUT": 76452,
+        "FF": 60685,
+        "URAM": 22
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    }
+  },
+  "fusion_trials": [
+    {
+      "pair": [
+        "agent_region_006",
+        "agent_region_007"
+      ],
+      "saved_bytes": 163840,
+      "parent": "selected",
+      "name": "fusion_1",
+      "accepted": true
+    },
+    {
+      "pair": [
+        "agent_region_005",
+        "agent_region_006_region_007"
+      ],
+      "saved_bytes": 98304,
+      "parent": "fusion_1",
+      "name": "fusion_2",
+      "accepted": true
+    },
+    {
+      "pair": [
+        "agent_region_004",
+        "agent_region_005_region_006_region_007"
+      ],
+      "saved_bytes": 65536,
+      "parent": "fusion_2",
+      "name": "fusion_3",
+      "accepted": false
+    }
+  ],
+  "fusion_stop": "budget",
+  "best": "storage_2",
+  "buffers": [
+    {
+      "id": 0,
+      "calls": [
+        "agent_region_000",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 32768
+    },
+    {
+      "id": 1,
+      "calls": [
+        "agent_region_000",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 256
+    },
+    {
+      "id": 2,
+      "calls": [
+        "agent_region_000",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 256
+    },
+    {
+      "id": 3,
+      "calls": [
+        "agent_region_000",
+        "agent_region_003",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 128
+    },
+    {
+      "id": 4,
+      "calls": [
+        "agent_region_000",
+        "agent_region_003"
+      ],
+      "bytes": 128
+    },
+    {
+      "id": 6,
+      "calls": [
+        "agent_region_001",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 128
+    },
+    {
+      "id": 9,
+      "calls": [
+        "agent_region_002",
+        "agent_region_004"
+      ],
+      "bytes": 128
+    },
+    {
+      "id": 10,
+      "calls": [
+        "agent_region_003",
+        "agent_region_004"
+      ],
+      "bytes": 128
+    },
+    {
+      "id": 11,
+      "calls": [
+        "agent_region_004",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 16384
+    },
+    {
+      "id": 12,
+      "calls": [
+        "agent_region_004",
+        "agent_region_005_region_006_region_007"
+      ],
+      "bytes": 16384
+    }
+  ],
+  "before_storage": "fusion_2",
+  "storage": [
+    {
+      "auto": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bram": [],
+      "uram": []
+    },
+    {
+      "auto": [],
+      "bram": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        9,
+        10,
+        11,
+        12
+      ],
+      "uram": []
+    },
+    {
+      "auto": [],
+      "bram": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        9,
+        10
+      ],
+      "uram": []
+    },
+    {
+      "auto": [],
+      "bram": [
+        0,
+        11,
+        12
+      ],
+      "uram": []
+    }
+  ],
+  "storage_stop": "budget"
+}

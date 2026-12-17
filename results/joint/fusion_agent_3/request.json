@@ -1,0 +1,147 @@
+{
+  "prompt": "You control function fusion for a sequential MLIR encoder on U55C.\nChoose the next change that minimizes worst-case cycles while meeting 5 ns and\nthe device capacities. Review the current program, regional estimates, measured\nwhole-encoder metrics and earlier trials. Each legal pair names two consecutive\ncalls with a data dependency. Static saved bytes are an estimate, not a ranking\nor measured time. Return JSON {\"pair\":[\"exact_producer\",\"exact_consumer\"]} from\nthe menu, or {\"stop\":true} if further fusion is not worthwhile. No other fields.",
+  "state": {
+    "current": "fusion_2",
+    "designs": {
+      "baseline": {
+        "cycles": 79455171,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 258,
+          "BRAM_18K": 232,
+          "LUT": 72729,
+          "FF": 55768,
+          "URAM": 35
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "selected": {
+        "cycles": 5998341,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 528,
+          "LUT": 83471,
+          "FF": 64215,
+          "URAM": 30
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "fusion_1": {
+        "cycles": 5953326,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 496,
+          "LUT": 80835,
+          "FF": 62933,
+          "URAM": 26
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      },
+      "fusion_2": {
+        "cycles": 5800693,
+        "period_ns": 3.65,
+        "resources": {
+          "DSP": 290,
+          "BRAM_18K": 496,
+          "LUT": 77630,
+          "FF": 61745,
+          "URAM": 22
+        },
+        "capacity": {
+          "DSP": 9024,
+          "BRAM_18K": 4032,
+          "LUT": 1303680,
+          "FF": 2607360,
+          "URAM": 960
+        },
+        "cpp_max_abs": 7.152557373046875e-07
+      }
+    },
+    "remaining": 1,
+    "choices": [
+      {
+        "pair": [
+          "agent_region_000",
+          "agent_region_001"
+        ],
+        "saved_bytes": 128
+      },
+      {
+        "pair": [
+          "agent_region_001",
+          "agent_region_002"
+        ],
+        "saved_bytes": 128
+      },
+      {
+        "pair": [
+          "agent_region_003",
+          "agent_region_004"
+        ],
+        "saved_bytes": 256
+      },
+      {
+        "pair": [
+          "agent_region_004",
+          "agent_region_005_region_006_region_007"
+        ],
+        "saved_bytes": 65536
+      }
+    ],
+    "regional_cycles": {
+      "region_000": 90326,
+      "region_001": 143,
+      "region_002": 41086,
+      "region_003": 205,
+      "region_004": 32825,
+      "region_005": 4131499,
+      "region_006": 688583,
+      "region_007": 966836
+    },
+    "history": [
+      {
+        "pair": [
+          "agent_region_006",
+          "agent_region_007"
+        ],
+        "saved_bytes": 163840,
+        "parent": "selected",
+        "name": "fusion_1",
+        "accepted": true
+      },
+      {
+        "pair": [
+          "agent_region_005",
+          "agent_region_006_region_007"
+        ],
+        "saved_bytes": 98304,
+        "parent": "fusion_1",
+        "name": "fusion_2",
+        "accepted": true
+      }
+    ]
+  }
+}

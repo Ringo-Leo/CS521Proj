@@ -1,0 +1,52 @@
+{
+  "ops": [
+    {
+      "id": 113,
+      "tile": [
+        16,
+        64,
+        0
+      ],
+      "interchange": true,
+      "unroll": 8,
+      "ii": 1,
+      "partition": 8
+    },
+    {
+      "id": 128,
+      "tile": [
+        16,
+        64,
+        0
+      ],
+      "interchange": true,
+      "unroll": 8,
+      "ii": 1,
+      "partition": 8
+    },
+    {
+      "id": 140,
+      "tile": [
+        16,
+        64,
+        0
+      ],
+      "interchange": true,
+      "unroll": 8,
+      "ii": 1,
+      "partition": 8
+    },
+    {
+      "id": 210,
+      "tile": [
+        16,
+        64,
+        0
+      ],
+      "interchange": true,
+      "unroll": 8,
+      "ii": 1,
+      "partition": 8
+    }
+  ]
+}

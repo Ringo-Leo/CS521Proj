@@ -1,0 +1,244 @@
+{
+  "prompt": "Choose a JOINT MLIR strategy for this region on U55C, 5 ns. Minimize\nworst case cycles. You may optimize MANY operations in a single region. Each\nproposal starts from original MLIR. Return only JSON {\"ops\":[...]} or {\"ops\":[]}\nif no useful target. Use unique numeric IDs from the input. For a matmul use\n{\"id\":N,\"tile\":[m,n,0],\"interchange\":true,\"unroll\":8,\"ii\":1,\"partition\":8}.\nm,n positive divisors of M,N, m<M and n<N. Interchange=true schedules independent\ncolumns inside K (strongly preferred for pipelining), false keeps the reduction\ninside, requiring unroll=1. Unroll and cyclic partition are in [1,2,4,8], 1 bank\nmeans automatic. Unroll must divide n. II in [1,2,4]. Optimize ALL eligible dense\nmatmuls when present, not just the first. Wide column tiles amortize pipeline\ndrain. Try a distinct strategy in the second trial using the first HLS result.\nFor generic ops use {\"id\":N,\"order\":[...],\"tile\":[...]}: optional permutation\nof parallel axes only, then optional tile sizes in permuted order. Use 0 for\nuntiled axes and reductions, positive divisors smaller than extents otherwise.\nGeneric rewrites may combine interchange and tiling. Prefer parallel elementwise\nops over reductions. No raw code, no other fields.",
+  "state": {
+    "region": "region_006",
+    "operations": [
+      {
+        "id": 216,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 218,
+        "kind": "generic",
+        "shape": [
+          32,
+          128
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 222,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 225,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 228,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 231,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          1
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 234,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 237,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 240,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 243,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          1
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 246,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          1
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 249,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 252,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          1
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 255,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          1
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 259,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          1
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 262,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 265,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 268,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 271,
+        "kind": "generic",
+        "shape": [
+          1,
+          32,
+          128
+        ],
+        "iterators": "ppp"
+      },
+      {
+        "id": 281,
+        "kind": "matmul",
+        "shape": [
+          32,
+          512,
+          128
+        ],
+        "iterators": "ppr"
+      },
+      {
+        "id": 285,
+        "kind": "generic",
+        "shape": [
+          32,
+          512
+        ],
+        "iterators": "pp"
+      },
+      {
+        "id": 287,
+        "kind": "generic",
+        "shape": [
+          32,
+          512
+        ],
+        "iterators": "pp"
+      }
+    ],
+    "baseline": {
+      "cycles": 25452860,
+      "period_ns": 3.646,
+      "resources": {
+        "DSP": 16,
+        "BRAM_18K": 81,
+        "LUT": 10742,
+        "FF": 6422,
+        "URAM": 7
+      },
+      "capacity": {
+        "DSP": 9024,
+        "BRAM_18K": 4032,
+        "LUT": 1303680,
+        "FF": 2607360,
+        "URAM": 960
+      },
+      "cpp_max_abs": 7.152557373046875e-07
+    },
+    "previous": []
+  }
+}

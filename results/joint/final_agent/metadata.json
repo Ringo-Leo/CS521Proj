@@ -1,0 +1,20 @@
+{
+  "model": "gpt-6.3-astra",
+  "usage": {
+    "input_tokens": 1480,
+    "input_tokens_details": {
+      "cache_write_tokens": 1477,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1477
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 35,
+    "output_tokens_details": {
+      "reasoning_tokens": 19
+    },
+    "total_tokens": 1515
+  },
+  "status": "completed"
+}
